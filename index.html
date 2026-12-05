@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a111c">
+<title>THE MINE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0a111c;--panel:#152131;--panel2:#1c2c40;--text:#f4f7fb;--muted:#91a4ba;--green:#35d07f;--red:#ff6262;--gold:#ffc857}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{padding:15px 14px calc(100px + env(safe-area-inset-bottom));color:var(--text);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:radial-gradient(ellipse at top,#1a3048 0%,transparent 55%),var(--bg);-webkit-tap-highlight-color:transparent}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{font-size:25px;font-weight:950;letter-spacing:1px}.logo span{color:var(--green)}
+.small{font-size:12px;color:var(--muted)}h2{font-size:22px;margin:5px 0 15px}h3{font-size:16px;margin:0 0 12px}p{color:var(--muted);line-height:1.5}
+.card{background:linear-gradient(145deg,#19283a,#111b29);border:1px solid #2a3e55;border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 8px 24px #0003}
+.balance{font-size:31px;font-weight:900;color:var(--gold);margin:8px 0 15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:var(--panel2);border:1px solid #30465e;border-radius:13px;padding:12px;color:var(--muted);font-size:12px}.stat b{display:block;font-size:20px;color:white;margin-top:6px}
+button{border:1px solid #ffffff14;border-radius:12px;padding:13px 14px;color:white;background:linear-gradient(135deg,#376ca8,#285181);font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation;transition:filter .16s}
+button:active{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}button.green{background:linear-gradient(135deg,#25b86e,#16834d)}button.red{background:linear-gradient(135deg,#d84d5d,#9e3045)}button.gold{background:linear-gradient(135deg,#c99435,#93631c)}button.gray{background:linear-gradient(135deg,#53657b,#35465b)}button.full{width:100%;margin-top:9px}
+input,select,textarea{display:block;width:100%;min-height:50px;margin:8px 0 12px;padding:13px 14px;color:#fff;background:#0c1624;border:1px solid #49627e;border-radius:12px;outline:none;font-family:inherit;font-size:16px;line-height:1.4;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto;pointer-events:auto;position:relative;z-index:5}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f26}
+input::placeholder,textarea::placeholder{color:#8294aa;opacity:1}textarea{resize:vertical;min-height:90px}label{display:block;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:#101b2aee;backdrop-filter:blur(16px);border-top:1px solid #2a3d53;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;color:var(--muted);padding:9px 2px;font-size:11px;box-shadow:none}.nav button.active{color:var(--green);background:#35d07f12}
+.page{display:none}.page.active{display:block}
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.case{border-radius:15px;padding:13px;border:1px solid #536174;background:linear-gradient(145deg,#25384d,#111a27)}.case.common{border-color:#8996a5}.case.uncommon{border-color:#43c88a}.case.epic{border-color:#9c6bff}.case.legendary{border-color:#ffc857}.case.mythic{border-color:#ff5d8c}.case-icon{font-size:34px}.case-name{font-weight:850;margin:7px 0}.case button{width:100%;margin-top:9px;padding:10px 5px}
+.monster{text-align:center;padding:20px 10px;background:linear-gradient(145deg,#321b28,#171c2c);border:1px solid #733d50;border-radius:17px}.monster-icon{font-size:65px}.hp{height:12px;background:#3b2630;border-radius:20px;overflow:hidden;margin:13px 0}.hp div{height:100%;background:linear-gradient(90deg,#ff465e,#ff9b63);transition:width .35s}
+#toastArea{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:100;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.toast{padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,#20364d,#142235);border:1px solid #4a6c8e;box-shadow:0 10px 30px #0007;color:white;font-size:14px;font-weight:650;overflow-wrap:anywhere;animation:toastIn .4s ease both}.toast.out{animation:toastOut .35s ease forwards}.toast .toast-sub{display:block;color:#b2c5d9;font-size:12px;margin-top:4px;font-weight:400}
+.message{background:#202d3e;border:1px solid #31465f;padding:11px;border-radius:11px;margin-top:8px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #29394d;margin:14px 0}
+@keyframes toastIn{from{opacity:0;transform:translateY(-25px)}to{opacity:1;transform:translateY(0)}}@keyframes toastOut{to{opacity:0;transform:translateY(-18px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">THE <span>MINE</span></div><div id="roleLabel" class="small">Игрок</div></header>
+<div id="toastArea" aria-live="polite"></div>
+<main>
+<section id="home" class="page active"><h2>⛏️ Главная</h2>
+<div class="card"><div class="small">ТВОЙ БАЛАНС</div><div class="message" id="updateCountdown">Обновление через: не запланировано</div><div class="balance" id="balance">0 🪙</div><div class="stats">
+<div class="stat">🪨 Камень<b id="stone">0</b></div><div class="stat">⚫ Уголь<b id="coal">0</b></div><div class="stat">⛓️ Железо<b id="iron">0</b></div><div class="stat">🟡 Золото<b id="gold">0</b></div><div class="stat">💎 Алмаз<b id="diamond">0</b></div><div class="stat">📦 Кейсы<b id="caseCount">0</b></div></div></div>
+<div class="card"><h3>🎟️ Промокод</h3><input id="promoInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введи промокод"><button class="full green" id="promoButton">Активировать</button><div id="promoResult" class="small"></div></div>
+</section>
+<section id="mine" class="page"><h2>⛏️ Шахта</h2><div class="card"><h3>Добыча ресурсов</h3><p>Одна добыча раз в 15 секунд.</p><button class="full green" id="mineButton">⛏️ Добывать</button><div id="mineTimer" class="small" style="margin-top:10px">Можно добывать!</div><div id="mineResult" class="message">Готов к добыче.</div></div></section>
+<section id="cases" class="page"><h2>📦 Кейсы</h2><div class="card"><div class="case-grid" id="caseGrid"></div></div><div class="card"><h3>🎁 Последнее открытие</h3><div id="caseResult">Пока ничего не открыто.</div></div></section>
+<section id="profile" class="page"><h2>👤 Профиль</h2><div class="card"><h3 id="playerName">Игрок</h3><div class="small" id="playerId">ID: локальный игрок</div><hr><div class="stats"><div class="stat">🪙 Баланс<b id="profileBalance">0</b></div><div class="stat">⚔️ Удары<b id="profileHits">0</b></div></div></div><div class="card"><h3>📦 Мои кейсы</h3><div id="inventoryCases">Нет кейсов.</div></div></section>
+<section id="monster" class="page"><h2>👹 Монстр</h2><div class="monster"><div class="monster-icon">👹</div><h3 id="monsterName">Монстр</h3><div id="monsterStatus" class="small">Монстр появился!</div><div class="hp"><div id="monsterHpBar"></div></div><div id="monsterHp">0 / 0 HP</div><button class="full red" id="attackButton">⚔️ Атаковать</button><div class="small" id="attackTimer"></div></div></section>
+<section id="admin" class="page"><h2>🛠️ Админ-панель</h2>
+<div class="card"><h3>👹 Управление монстром</h3><input id="monsterInputName" type="text" placeholder="Имя монстра"><input id="monsterInputHp" type="number" inputmode="numeric" min="10" placeholder="Количество HP"><button class="full red" id="spawnMonster">Призвать монстра</button><button class="full gray" id="removeMonster">Убрать монстра</button></div>
+<div class="card"><h3>🍀 Множитель удачи</h3><select id="luckSelect"><option value="2">x2</option><option value="3">x3</option><option value="6">x6</option><option value="8">x8</option><option value="12">x12</option></select><input id="customLuck" type="number" inputmode="decimal" min="1" placeholder="Свой множитель"><label class="small">Длительность в минутах</label><input id="luckMinutes" type="number" inputmode="numeric" min="1" value="30"><button class="full gold" id="activateLuck">Активировать удачу</button></div>
+<div class="card"><h3>⛏️ Выдать руду</h3><input id="giveOreId" type="text" inputmode="numeric" placeholder="Telegram ID (пусто = себе)"><select id="giveOreType"><option value="stone">🪨 Камень</option><option value="coal">⚫ Уголь</option><option value="iron">⛓️ Железо</option><option value="gold">🟡 Золото</option><option value="diamond">💎 Алмаз</option></select><input id="giveOreAmount" type="number" inputmode="numeric" min="1" value="1" placeholder="Количество"><button class="full green" id="giveOre">Выдать руду</button><div class="small">Выдача себе работает локально. Выдача другому игроку требует подключённого сервера.</div></div>
+<div class="card"><h3>⏳ Таймер обновления</h3><label class="small">Укажи длительность, например 15мм, 2чч или 1дд</label><input id="updateDuration" type="text" inputmode="text" placeholder="15мм / 2чч / 1дд"><button class="full gold" id="setUpdateTimer">Запустить таймер</button><button class="full gray" id="clearUpdateTimer">Сбросить таймер</button><div class="small" id="adminUpdateCountdown">Таймер не установлен.</div></div>
+<div class="card"><h3>🎁 Выдать кейсы</h3><input id="giveCaseId" type="text" placeholder="ID игрока (пусто = себе)"><select id="giveCaseType"><option value="0">Обычный</option><option value="1">Необычный</option><option value="2">Эпический</option><option value="3">Легендарный</option><option value="4">Мифический</option></select><input id="giveCaseAmount" type="number" inputmode="numeric" min="1" value="1"><button class="full green" id="giveCase">Выдать кейсы</button><button class="full gray" id="giveAllCase">Выдать всем (демо)</button></div>
+<div class="card"><h3>📢 Глобальное сообщение</h3><textarea id="globalInput" rows="3" placeholder="Напиши сообщение игрокам"></textarea><button class="full green" id="sendGlobal">Отправить сообщение</button></div>
+<div class="card"><h3>🎟️ Создать промокод</h3><input id="newPromoCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Название промокода"><input id="newPromoReward" type="number" inputmode="numeric" min="1" placeholder="Награда в монетах"><button class="full green" id="createPromo">Создать промокод</button><div id="promoList"></div></div>
+<div class="card"><h3>✨ Управление событиями</h3><select id="eventType"><option value="Rainbow">🌈 Rainbow</option><option value="Ritual">🔮 Ритуал руды</option><option value="Falling Ore">☄️ Падающие руды</option><option value="New Year">🎄 Новогодний ивент</option></select><input id="eventMinutes" type="number" inputmode="numeric" min="1" placeholder="Длительность в минутах"><button class="full gold" id="startEvent">Запустить событие</button><button class="full gray" id="stopEvent">Остановить событие</button><div id="eventStatus" class="small">Нет активного события.</div></div>
+</section>
+</main>
+<nav class="nav" id="navigation"><button class="active" data-page="home">🏠<br>Главная</button><button data-page="mine">⛏️<br>Шахта</button><button data-page="cases">📦<br>Кейсы</button><button data-page="profile">👤<br>Профиль</button><button data-page="admin">🛠️<br>Админ</button></nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),ORES=["stone","coal","iron","gold","diamond"];
+const CASES=[
+{name:"Обычный",price:50,rarity:"common",icon:"📦",ore:"🪨 Камень",chance:"99% камень / 1% уголь"},
+{name:"Необычный",price:300,rarity:"uncommon",icon:"🟩",ore:"⚫ Уголь",chance:"99% уголь / 1% железо"},
+{name:"Эпический",price:1800,rarity:"epic",icon:"🟪",ore:"⛓️ Железо",chance:"99% железо / 1% золото"},
+{name:"Легендарный",price:10800,rarity:"legendary",icon:"🟨",ore:"🟡 Золото",chance:"99,9% золото / 0,1% алмаз"},
+{name:"Мифический",price:64800,rarity:"mythic",icon:"🟥",ore:"💎 Алмаз",chance:"Мифическая руда"}];
+const DEFAULT={balance:500,stone:0,coal:0,iron:0,gold:0,diamond:0,cases:[0,0,0,0,0],usedPromos:[],promos:{},luck:1,luckUntil:0,monster:null,lastAttack:0,hits:0,playerName:"Игрок",playerId:"local",event:null,mineReadyAt:0,updateAt:0};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function loadState(){try{const saved=localStorage.getItem("theMineMiniApp");if(!saved)return clone(DEFAULT);const p=JSON.parse(saved),s={...clone(DEFAULT),...p};if(!Array.isArray(s.cases))s.cases=[0,0,0,0,0];if(!Array.isArray(s.usedPromos))s.usedPromos=[];if(!s.promos||typeof s.promos!=="object")s.promos={};s.mineReadyAt=Number(s.mineReadyAt)||0;s.updateAt=Number(s.updateAt)||0;return s}catch(e){return clone(DEFAULT)}}
+let state=loadState();
+function save(){try{localStorage.setItem("theMineMiniApp",JSON.stringify(state))}catch(e){console.error("Save error",e)}}
+function num(v,d=0){const n=Number(v);return Number.isFinite(n)?n:d}
+function notify(title,subtitle=""){const area=$("toastArea"),el=document.createElement("div"),main=document.createElement("div");el.className="toast";main.textContent=title;el.appendChild(main);if(subtitle){const sub=document.createElement("span");sub.className="toast-sub";sub.textContent=subtitle;el.appendChild(sub)}area.appendChild(el);setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),400)},3500)}
+function currentLuck(){if(state.luckUntil&&Date.now()>=state.luckUntil){state.luck=1;state.luckUntil=0;save();notify("🍀 Бонус удачи закончился")}return state.luck||1}
+function updateMineCooldown(){const left=Math.max(0,state.mineReadyAt-Date.now()),b=$("mineButton"),t=$("mineTimer");if(b){b.disabled=left>0;b.textContent=left>0?"⏳ Подожди "+Math.ceil(left/1000)+" сек.":"⛏️ Добывать"}if(t)t.textContent=left>0?"Следующая добыча через "+Math.ceil(left/1000)+" сек.":"Можно добывать!"}
+function render(){ updateUpdateCountdown(); $("balance").textContent=state.balance+" 🪙"; ORES.forEach(o=>$(o).textContent=state[o]); $("caseCount").textContent=state.cases.reduce((a,b)=>a+b,0); $("profileBalance").textContent=state.balance; $("profileHits").textContent=state.hits; $("inventoryCases").textContent=CASES.map((c,i)=>c.name+": "+state.cases[i]).join(" · "); $("playerName").textContent=state.playerName; $("playerId").textContent="ID: "+state.playerId; renderCases(); renderMonster(); renderPromoList(); updateMineCooldown()}
+function renderCases(){$("caseGrid").innerHTML=CASES.map((c,i)=>`<div class="case ${c.rarity}"><div class="case-icon">${c.icon}</div><div class="case-name">${c.name}</div><div class="small">${c.chance}</div><div class="small">Цена: ${c.price} 🪙</div><button class="gold" data-open-case="${i}">Открыть</button></div>`).join("");document.querySelectorAll("[data-open-case]").forEach(b=>b.addEventListener("click",()=>openCase(Number(b.dataset.openCase))))}function openCase(i){const c=CASES[i];if(!c)return;if(state.cases[i]>0)state.cases[i]--;else{if(state.balance<c.price){notify("Недостаточно монет");return}state.balance-=c.price}const luck=currentLuck(),chance=i===3?.001:.01;let reward=i;if(i<4&&Math.random()<Math.min(.95,chance*luck))reward=i+1;state[ORES[reward]]++;$("caseResult").textContent="Выпало: "+CASES[reward].ore+"!";save();render();notify("📦 Кейс открыт",CASES[reward].ore)}
+function mineOre(){const now=Date.now();if(now<state.mineReadyAt){updateMineCooldown();notify("⏳ Копать пока рано",Math.ceil((state.mineReadyAt-now)/1000)+" сек.");return}const luck=currentLuck();let i=Math.floor(Math.random()*3);const rainbow=state.event?.name==="Rainbow"&&state.event.until>Date.now();if(Math.random()<Math.min(.75,(rainbow?.30:.03)*luck))i=3+Math.floor(Math.random()*2);if(state.event?.name==="Falling Ore"&&state.event.until>Date.now()&&Math.random()<.25)i=4;state[ORES[i]]++;state.balance++;state.mineReadyAt=now+15000;$("mineResult").textContent="Ты добыл: "+CASES[i].ore;save();render();notify("⛏️ Руда добыта",CASES[i].ore)}
+function activatePromo(){const input=$("promoInput"),code=input.value.trim().toUpperCase();if(!code){$("promoResult").textContent="Введи промокод.";return}if(state.usedPromos.includes(code)){$("promoResult").textContent="Уже использован.";return}const reward=state.promos[code];if(!reward){$("promoResult").textContent="Промокод не найден.";return}state.balance+=reward;state.usedPromos.push(code);input.value="";save();render();$("promoResult").textContent="Получено "+reward+" монет!";notify("🎟️ Промокод активирован","Награда: "+reward+" монет")}
+function renderMonster(){const m=state.monster;let b=document.querySelector('[data-page="monster"]');if(!m||m.hp<=0){if(b)b.remove();if($("monster").classList.contains("active"))showPage("home");return}if(!b){b=document.createElement("button");b.dataset.page="monster";b.innerHTML="👹<br>Монстр";b.addEventListener("click",()=>showPage("monster"));$("navigation").insertBefore(b,$("navigation").lastElementChild)}$("monsterName").textContent=m.name;$("monsterStatus").textContent="Монстр активен!";$("monsterHp").textContent=m.hp+" / "+m.maxHp+" HP";$("monsterHpBar").style.width=Math.max(0,m.hp/m.maxHp*100)+"%"}
+function attackMonster(){const m=state.monster;if(!m||m.hp<=0){notify("Монстр не активен");return}const remaining=10000-(Date.now()-state.lastAttack);if(remaining>0){notify("Подожди",Math.ceil(remaining/1000)+" сек.");return}state.lastAttack=Date.now();state.hits++;m.hp=Math.max(0,m.hp-10);if(m.hp<=0){state.balance+=10;state.stone+=10;state.monster=null;notify("🏆 Монстр побеждён","Награда: 10 камня и 10 монет")}save();render()}
+function spawnMonster(){const name=$("monsterInputName").value.trim()||"Шахтный монстр",hp=num($("monsterInputHp").value);if(hp<10){notify("Укажи HP","Минимум 10");return}state.monster={name,hp,maxHp:hp};save();render();$("monsterInputName").value="";$("monsterInputHp").value="";notify("👹 Монстр появился",name+" · "+hp+" HP")}
+function removeMonster(){if(!state.monster){notify("Монстра нет");return}state.monster=null;save();render();notify("Монстр удалён")}
+function activateLuck(){const custom=num($("customLuck").value),multiplier=custom>0?custom:num($("luckSelect").value,2),minutes=num($("luckMinutes").value,30);if(multiplier<1||minutes<1){notify("Проверь значения");return}state.luck=multiplier;state.luckUntil=Date.now()+minutes*60000;save();$("customLuck").value="";notify("🍀 Удача активирована","Множитель x"+multiplier+" на "+minutes+" мин.")}
+function giveCases(all=false){const type=num($("giveCaseType").value),amount=Math.max(1,Math.floor(num($("giveCaseAmount").value,1))),target=$("giveCaseId").value.trim();if(target&&target!==state.playerId&&!all){notify("Игрок не найден","Выдача другому игроку требует сервера");return}state.cases[type]+=amount;save();render();notify("🎁 Кейсы выданы",CASES[type].name+" × "+amount+(all?" (локальная демо-выдача)":""))}
+function giveOre(){const target=$("giveOreId").value.trim(),ore=$("giveOreType").value,amount=Math.floor(num($("giveOreAmount").value));if(!Number.isSafeInteger(amount)||amount<1){notify("Укажи количество больше нуля");return}if(!target||target===String(state.playerId)){state[ore]+=amount;save();render();$("giveOreAmount").value="1";notify("⛏️ Руда выдана","+"+amount+" · "+ore);return}notify("Нужен backend","Выдать руду игроку "+target+" можно после подключения Cloudflare Worker и проверки прав владельца.")}
+function parseDuration(raw){const v=String(raw||"").trim().toLowerCase().replace(/\s+/g,"").replace(",",".");const m=v.match(/^(\d+(?:\.\d+)?)(мм|м|мин|минут|минуты|чч|ч|часы|час|дд|д|день|дня|дней)$/);if(!m)return 0;const n=Number(m[1]);const unit=m[2];const factor=["мм","м","мин","минут","минуты"].includes(unit)?60000:["чч","ч","часы","час"].includes(unit)?3600000:86400000;const ms=n*factor;return Number.isFinite(ms)&&ms>0&&ms<=365*86400000?ms:0}
+function updateUpdateCountdown(){const left=Math.max(0,(state.updateAt||0)-Date.now());const label=left?"Обновление через: "+formatLeft(left):"Обновление через: не запланировано";const a=$("updateCountdown"),b=$("adminUpdateCountdown");if(a)a.textContent=label;if(b)b.textContent=left?label:"Таймер не установлен.";if(state.updateAt&&left===0){state.updateAt=0;save();notify("🎉 Время обновления наступило")}}
+function formatLeft(ms){const total=Math.ceil(ms/1000),d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),sec=total%60;return [d?d+" д":"",h?h+" ч":"",m?m+" мин":"",(!d&&!h&&!m)||sec?sec+" сек":""].filter(Boolean).join(" ")}
+function setUpdateTimer(){const ms=parseDuration($("updateDuration").value);if(!ms){notify("Неверный формат","Примеры: 15мм, 2чч, 1дд");return}state.updateAt=Date.now()+ms;save();updateUpdateCountdown();notify("⏳ Таймер обновления запущен",formatLeft(ms));$("updateDuration").value=""}
+function clearUpdateTimer(){state.updateAt=0;save();updateUpdateCountdown();notify("Таймер сброшен")}
+function createPromo(){const code=$("newPromoCode").value.trim().toUpperCase(),reward=num($("newPromoReward").value);if(!code||reward<1){notify("Заполни поля");return}if(state.promos[code]){notify("Промокод уже существует");return}state.promos[code]=reward;$("newPromoCode").value="";$("newPromoReward").value="";save();renderPromoList();notify("🎟️ Промокод создан",code)}
+function renderPromoList(){const entries=Object.entries(state.promos);$("promoList").innerHTML=entries.length?entries.map(([c,r])=>`<div class="message">${c} · ${r} монет</div>`).join(""):'<p class="small">Промокодов пока нет.</p>'}
+function sendGlobal(){const message=$("globalInput").value.trim();if(!message){notify("Напиши сообщение");return}$("globalInput").value="";notify("📢 Сообщение (только это устройство)",message)}
+function startEvent(){const name=$("eventType").value,minutes=num($("eventMinutes").value);if(minutes<1){notify("Укажи длительность события");return}state.event={name,until:Date.now()+minutes*60000};$("eventMinutes").value="";$("eventStatus").textContent="Активно: "+name;save();notify("✨ Событие началось",name+" · "+minutes+" мин.")}
+function stopEvent(){if(!state.event){notify("Нет активного события");return}const name=state.event.name;state.event=null;$("eventStatus").textContent="Нет активного события.";save();notify("Событие завершено",name)}function showPage(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("promoButton").addEventListener("click",activatePromo);
+$("giveOre").addEventListener("click",giveOre);
+$("setUpdateTimer").addEventListener("click",setUpdateTimer);
+$("clearUpdateTimer").addEventListener("click",clearUpdateTimer);
+$("mineButton").addEventListener("click",mineOre);
+$("attackButton").addEventListener("click",attackMonster);
+$("spawnMonster").addEventListener("click",spawnMonster);
+$("removeMonster").addEventListener("click",removeMonster);
+$("activateLuck").addEventListener("click",activateLuck);
+$("giveCase").addEventListener("click",()=>giveCases(false));
+$("giveAllCase").addEventListener("click",()=>giveCases(true));
+$("createPromo").addEventListener("click",createPromo);
+$("sendGlobal").addEventListener("click",sendGlobal);
+$("startEvent").addEventListener("click",startEvent);
+$("stopEvent").addEventListener("click",stopEvent);
+
+const tg=window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  if(typeof tg.disableVerticalSwipes==="function")tg.disableVerticalSwipes();
+  const u=tg.initDataUnsafe?.user;
+  if(u){
+    state.playerName=u.first_name||"Игрок";
+    state.playerId=String(u.id);
+    save();
+  }
+}
+
+/* Не блокируем ввод в поля. */
+document.addEventListener("focusin",e=>{
+  if(e.target.matches("input,textarea,select")&&tg)tg.expand();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)updateMineCooldown();
+});
+
+setInterval(()=>{
+  currentLuck();
+  updateMineCooldown();
+  updateUpdateCountdown();
+
+  if(state.monster){
+    const left=Math.max(0,10000-(Date.now()-state.lastAttack));
+    $("attackTimer").textContent=left>0
+      ?"Следующая атака через "+Math.ceil(left/1000)+" сек."
+      :"Можно атаковать!";
+  }
+
+  if(state.event&&Date.now()>=state.event.until){
+    const n=state.event.name;
+    state.event=null;
+    save();
+    $("eventStatus").textContent="Нет активного события.";
+    notify("✨ Событие завершено",n);
+  }
+},500);
+
+render();
+if(state.event)$("eventStatus").textContent="Активно: "+state.event.name;
+</script>
+</body>
+</html>
